@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:sync_wallet/features/core/widgets/empty_state_widget.dart';
 import 'package:sync_wallet/features/social/models/shared_expense_model.dart';
 import 'package:sync_wallet/features/social/services/friend_service.dart';
 import 'package:sync_wallet/features/social/services/shared_expense_service.dart';
@@ -14,13 +15,14 @@ class SocialDashboard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final myUid = FirebaseAuth.instance.currentUser!.uid;
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Social Finance'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.people),
+            icon: const Icon(Icons.people_outline),
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const FriendsView()),
@@ -28,12 +30,13 @@ class SocialDashboard extends StatelessWidget {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton.extended(
         onPressed: () => Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => const AddSharedExpenseView()),
         ),
-        child: const Icon(Icons.add),
+        icon: const Icon(Icons.add),
+        label: const Text('Split'),
       ),
       body: StreamBuilder<List<SharedExpenseModel>>(
         stream: context.read<SharedExpenseService>().getExpenses(myUid),
@@ -45,109 +48,168 @@ class SocialDashboard extends StatelessWidget {
           final expenses = snapshot.data ?? [];
           final balances = DebtCalculator.calculateDebts(expenses, myUid);
 
-          return Column(
-            children: [
-              // 1. Debt Balance Section
-              if (balances.isEmpty)
-                const Card(
-                  margin: EdgeInsets.all(16),
-                  child: Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Text("No debts."),
-                  ),
-                ),
-
-              if (balances.isNotEmpty)
-                SizedBox(
-                  height: 120,
-                  child: ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: balances.length,
-                    itemBuilder: (context, index) {
-                      final uid = balances.keys.elementAt(index);
-                      final amount = balances[uid]!;
-
-                      return FutureBuilder(
-                        future: context.read<FriendService>().getUser(uid),
-                        builder: (context, userSnap) {
-                          final name = userSnap.data?.displayName ?? 'User';
-                          final isPositive = amount > 0;
-
-                          return Card(
-                            margin: const EdgeInsets.all(8),
-                            color: isPositive
-                                ? Colors.green[100]
-                                : Colors.red[100],
-                            child: Container(
-                              width: 150,
-                              padding: const EdgeInsets.all(8),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    isPositive ? 'Owes you' : 'You owe',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: isPositive
-                                          ? Colors.green[900]
-                                          : Colors.red[900],
-                                    ),
-                                  ),
-                                  Text(
-                                    '₺${amount.abs().toStringAsFixed(1)}',
-                                    style: TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold,
-                                      color: isPositive
-                                          ? Colors.green[900]
-                                          : Colors.red[900],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      );
-                    },
-                  ),
-                ),
-
-              const Divider(),
-              const Padding(
-                padding: EdgeInsets.all(8.0),
-                child: Text(
-                  'Recent Shared Expenses',
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
+          if (expenses.isEmpty) {
+            return EmptyStateWidget(
+              icon: Icons.group_outlined,
+              title: 'No Shared Expenses',
+              subtitle: 'Add friends and start splitting bills together!',
+              actionText: 'Add Friends',
+              onAction: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const FriendsView()),
               ),
+            );
+          }
 
-              // 2. Expenses List
-              Expanded(
-                child: ListView.builder(
-                  itemCount: expenses.length,
+          return SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Debt Balance Cards
+                if (balances.isNotEmpty) ...[
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(
+                      'Balance Summary',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    height: 120,
+                    child: ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      itemCount: balances.length,
+                      itemBuilder: (context, index) {
+                        final uid = balances.keys.elementAt(index);
+                        final amount = balances[uid]!;
+                        final isPositive = amount > 0;
+
+                        return FutureBuilder(
+                          future: context.read<FriendService>().getUser(uid),
+                          builder: (context, userSnap) {
+                            final name = userSnap.data?.displayName ?? 'User';
+
+                            return Container(
+                              width: 160,
+                              margin: const EdgeInsets.symmetric(horizontal: 4),
+                              child: Card(
+                                color: isPositive
+                                    ? colorScheme.primaryContainer
+                                    : colorScheme.errorContainer,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(12),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          color: isPositive
+                                              ? colorScheme.onPrimaryContainer
+                                              : colorScheme.onErrorContainer,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        isPositive ? 'Owes you' : 'You owe',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: isPositive
+                                              ? colorScheme.onPrimaryContainer
+                                                    .withAlpha(180)
+                                              : colorScheme.onErrorContainer
+                                                    .withAlpha(180),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        '₺${amount.abs().toStringAsFixed(0)}',
+                                        style: TextStyle(
+                                          fontSize: 22,
+                                          fontWeight: FontWeight.bold,
+                                          color: isPositive
+                                              ? colorScheme.onPrimaryContainer
+                                              : colorScheme.onErrorContainer,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                ],
+
+                const Divider(height: 32),
+
+                // Recent Shared Expenses
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Text(
+                    'Recent Shared Expenses',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+
+                ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: const EdgeInsets.all(16),
+                  itemCount: expenses.length > 10 ? 10 : expenses.length,
+                  separatorBuilder: (_, i) => const SizedBox(height: 8),
                   itemBuilder: (context, index) {
                     final ex = expenses[index];
-                    return ListTile(
-                      title: Text(ex.title),
-                      subtitle: Text(
-                        '${ex.amount}₺ - Paid by ${ex.payerUid == myUid ? 'You' : 'Other'}',
+                    final isPayer = ex.payerUid == myUid;
+
+                    return Card(
+                      child: ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: ex.isSettled
+                              ? colorScheme.surfaceContainerHighest
+                              : colorScheme.primaryContainer,
+                          child: Icon(
+                            ex.isSettled ? Icons.check : Icons.receipt_long,
+                            color: ex.isSettled
+                                ? colorScheme.onSurfaceVariant
+                                : colorScheme.onPrimaryContainer,
+                          ),
+                        ),
+                        title: Text(
+                          ex.title,
+                          style: TextStyle(
+                            decoration: ex.isSettled
+                                ? TextDecoration.lineThrough
+                                : null,
+                          ),
+                        ),
+                        subtitle: Text(
+                          '₺${ex.amount.toStringAsFixed(0)} • ${isPayer ? "You paid" : "Other paid"}',
+                        ),
+                        trailing: Text(
+                          ex.date.toString().substring(0, 10),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
                       ),
-                      trailing: Text(ex.date.toString().substring(0, 10)),
                     );
                   },
                 ),
-              ),
-            ],
+                const SizedBox(height: 80),
+              ],
+            ),
           );
         },
       ),

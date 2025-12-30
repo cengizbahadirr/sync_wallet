@@ -4,18 +4,14 @@ import 'package:provider/provider.dart';
 import 'package:sync_wallet/features/auth/services/auth_service.dart';
 import 'package:sync_wallet/features/auth/services/user_service.dart';
 import 'package:sync_wallet/features/auth/views/login_view.dart';
+import 'package:sync_wallet/features/core/theme/app_theme.dart';
 import 'package:sync_wallet/features/home/views/home_view.dart';
 import 'package:sync_wallet/features/personal/services/transaction_service.dart';
 import 'package:sync_wallet/features/social/services/friend_service.dart';
 import 'package:sync_wallet/features/social/services/shared_expense_service.dart';
-// import 'package:sync_wallet/firebase_options.dart'; // Uncomment when configured
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Note: default_firebase_options.dart is likely missing, so we use a try-catch or explicit config check
-  // For the prompt's sake, we assume user adds it or we use a placeholder init for now if needed.
-  // Ideally: await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  // Falling back to basic init for now to allow compiling (will fail at runtime without config).
   try {
     await Firebase.initializeApp();
   } catch (e) {
@@ -44,21 +40,9 @@ class SyncWalletApp extends StatelessWidget {
       child: MaterialApp(
         title: 'Sync Wallet',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          primarySwatch: Colors.blue,
-          useMaterial3: true,
-          scaffoldBackgroundColor: Colors.grey[50],
-          appBarTheme: const AppBarTheme(
-            backgroundColor: Colors.white,
-            elevation: 0,
-            iconTheme: IconThemeData(color: Colors.black),
-            titleTextStyle: TextStyle(
-              color: Colors.black,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
+        theme: AppTheme.lightTheme,
+        darkTheme: AppTheme.darkTheme,
+        themeMode: ThemeMode.system, // Follows device setting
         home: const AuthWrapper(),
       ),
     );
@@ -81,7 +65,25 @@ class AuthWrapper extends StatelessWidget {
           }
           return const HomeView();
         }
-        return const Scaffold(body: Center(child: CircularProgressIndicator()));
+        return Scaffold(
+          body: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Hero(
+                  tag: 'app_logo',
+                  child: Icon(
+                    Icons.account_balance_wallet_rounded,
+                    size: 80,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                const CircularProgressIndicator(),
+              ],
+            ),
+          ),
+        );
       },
     );
   }

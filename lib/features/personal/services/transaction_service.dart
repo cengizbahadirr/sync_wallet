@@ -20,12 +20,13 @@ class TransactionService {
     }
   }
 
-  Stream<List<TransactionModel>> getTransactions(String uid) {
+  Stream<List<TransactionModel>> getTransactions(String uid, {int limit = 50}) {
     return _firestore
         .collection('users')
         .doc(uid)
         .collection('transactions')
         .orderBy('date', descending: true)
+        .limit(limit)
         .snapshots()
         .map((snapshot) {
           return snapshot.docs

@@ -19,11 +19,12 @@ class SharedExpenseService {
     }
   }
 
-  Stream<List<SharedExpenseModel>> getExpenses(String uid) {
+  Stream<List<SharedExpenseModel>> getExpenses(String uid, {int limit = 50}) {
     return _firestore
         .collection('shared_expenses')
         .where('participantUids', arrayContains: uid)
         .orderBy('date', descending: true)
+        .limit(limit)
         .snapshots()
         .map((snapshot) {
           return snapshot.docs

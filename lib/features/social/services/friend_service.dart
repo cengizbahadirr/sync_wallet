@@ -128,7 +128,6 @@ class FriendService {
     if (friendUids.isEmpty) return [];
 
     // Firestore 'in' query supports up to 10/30 items. For large lists, parallel gets are needed.
-    // For this prototype, assume < 10 friends or handle simply.
     final chunks = <List<String>>[];
     for (var i = 0; i < friendUids.length; i += 10) {
       chunks.add(
@@ -139,12 +138,18 @@ class FriendService {
       );
     }
 
-    final friends = <UserModel>[];
-    for (var chunk in chunks) {
-      final snapshot = await _firestore
+    // Parallel fetching using Future.wait
+    final futures = chunks.map(
+      (chunk) => _firestore
           .collection('users')
           .where(FieldPath.documentId, whereIn: chunk)
-          .get();
+          .get(),
+    );
+
+    final snapshots = await Future.wait(futures);
+
+    final friends = <UserModel>[];
+    for (var snapshot in snapshots) {
       friends.addAll(snapshot.docs.map((d) => UserModel.fromJson(d.data())));
     }
 

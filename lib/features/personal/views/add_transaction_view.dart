@@ -131,7 +131,6 @@ class _AddTransactionViewState extends State<AddTransactionView> {
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
-              value: _selectedCategory,
               decoration: const InputDecoration(
                 labelText: 'Category (Required)',
                 border: OutlineInputBorder(),

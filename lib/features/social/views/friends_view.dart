@@ -26,20 +26,33 @@ class _FriendsViewState extends State<FriendsView>
     _tabController = TabController(length: 3, vsync: this);
   }
 
+  @override
+  void dispose() {
+    _tabController.dispose();
+    _searchController.dispose();
+    super.dispose();
+  }
+
   void _search() async {
-    if (_searchController.text.isEmpty) return;
+    if (_searchController.text.isEmpty) {
+      return;
+    }
     setState(() => _isSearching = true);
     try {
       final results = await context.read<FriendService>().searchUsers(
         _searchController.text,
       );
+      if (!mounted) return;
       setState(() => _searchResults = results);
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Error: $e')));
     } finally {
-      setState(() => _isSearching = false);
+      if (mounted) {
+        setState(() => _isSearching = false);
+      }
     }
   }
 
@@ -47,10 +60,12 @@ class _FriendsViewState extends State<FriendsView>
     try {
       final myUid = FirebaseAuth.instance.currentUser!.uid;
       await context.read<FriendService>().sendFriendRequest(myUid, toUid);
+      if (!mounted) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Request sent')));
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Error: $e')));
@@ -81,13 +96,16 @@ class _FriendsViewState extends State<FriendsView>
           FutureBuilder<List<UserModel>>(
             future: friendService.getFriends(myUid),
             builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting)
+              if (snapshot.connectionState == ConnectionState.waiting) {
                 return const Center(child: CircularProgressIndicator());
-              if (snapshot.hasError)
+              }
+              if (snapshot.hasError) {
                 return Center(child: Text('Error: ${snapshot.error}'));
+              }
               final friends = snapshot.data ?? [];
-              if (friends.isEmpty)
+              if (friends.isEmpty) {
                 return const Center(child: Text('No friends yet.'));
+              }
 
               return ListView.builder(
                 itemCount: friends.length,
@@ -113,11 +131,16 @@ class _FriendsViewState extends State<FriendsView>
           StreamBuilder<QuerySnapshot>(
             stream: friendService.getRequestsStream(myUid),
             builder: (context, snapshot) {
-              if (!snapshot.hasData)
+              if (snapshot.connectionState == ConnectionState.waiting) {
                 return const Center(child: CircularProgressIndicator());
+              }
+              if (!snapshot.hasData) {
+                return const Center(child: CircularProgressIndicator());
+              }
               final docs = snapshot.data!.docs;
-              if (docs.isEmpty)
+              if (docs.isEmpty) {
                 return const Center(child: Text('No new requests.'));
+              }
 
               return ListView.builder(
                 itemCount: docs.length,
@@ -129,8 +152,9 @@ class _FriendsViewState extends State<FriendsView>
                   return FutureBuilder<UserModel?>(
                     future: friendService.getUser(fromUid),
                     builder: (context, userSnap) {
-                      if (!userSnap.hasData)
+                      if (!userSnap.hasData) {
                         return const ListTile(title: Text('Loading...'));
+                      }
                       final user = userSnap.data!;
                       return ListTile(
                         title: Text('${user.displayName} wants to be friends'),

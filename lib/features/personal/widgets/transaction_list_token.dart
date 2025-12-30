@@ -15,7 +15,7 @@ class TransactionListToken extends StatelessWidget {
 
     return ListTile(
       leading: CircleAvatar(
-        backgroundColor: color.withOpacity(0.1),
+        backgroundColor: color.withAlpha(25),
         child: Icon(
           isIncome ? Icons.arrow_downward : Icons.arrow_upward,
           color: color,

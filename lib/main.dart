@@ -34,7 +34,8 @@ class SyncWalletApp extends StatelessWidget {
       providers: [
         Provider<UserService>(create: (_) => UserService()),
         ProxyProvider<UserService, AuthService>(
-          update: (_, userService, __) => AuthService(userService: userService),
+          update: (_, userService, prev) =>
+              AuthService(userService: userService),
         ),
         Provider<TransactionService>(create: (_) => TransactionService()),
         Provider<FriendService>(create: (_) => FriendService()),

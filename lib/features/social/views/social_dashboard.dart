@@ -38,8 +38,9 @@ class SocialDashboard extends StatelessWidget {
       body: StreamBuilder<List<SharedExpenseModel>>(
         stream: context.read<SharedExpenseService>().getExpenses(myUid),
         builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting)
+          if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
+          }
 
           final expenses = snapshot.data ?? [];
           final balances = DebtCalculator.calculateDebts(expenses, myUid);

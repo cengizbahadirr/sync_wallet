@@ -64,10 +64,11 @@ class _AddSharedExpenseViewState extends State<AddSharedExpenseView> {
       await context.read<SharedExpenseService>().createExpense(expense);
       if (mounted) Navigator.pop(context);
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text('Error: $e')));
+      }
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -104,10 +105,11 @@ class _AddSharedExpenseViewState extends State<AddSharedExpenseView> {
               value: _selectedParticipantUids.contains(myUid),
               onChanged: (val) {
                 setState(() {
-                  if (val!)
+                  if (val!) {
                     _selectedParticipantUids.add(myUid);
-                  else
+                  } else {
                     _selectedParticipantUids.remove(myUid);
+                  }
                 });
               },
             ),
@@ -117,10 +119,11 @@ class _AddSharedExpenseViewState extends State<AddSharedExpenseView> {
                 value: _selectedParticipantUids.contains(friend.uid),
                 onChanged: (val) {
                   setState(() {
-                    if (val!)
+                    if (val!) {
                       _selectedParticipantUids.add(friend.uid);
-                    else
+                    } else {
                       _selectedParticipantUids.remove(friend.uid);
+                    }
                   });
                 },
               ),

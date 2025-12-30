@@ -1,5 +1,3 @@
-import 'package:meta/meta.dart';
-
 class TransactionModel {
   final String id;
   final double amount;
@@ -17,7 +15,10 @@ class TransactionModel {
     required this.type,
   }) : assert(amount > 0, 'Amount must be greater than 0'),
        assert(category.isNotEmpty, 'Category cannot be empty'),
-       assert(type == 'income' || type == 'expense', 'Type must be income or expense');
+       assert(
+         type == 'income' || type == 'expense',
+         'Type must be income or expense',
+       );
 
   factory TransactionModel.fromJson(Map<String, dynamic> json) {
     return TransactionModel(

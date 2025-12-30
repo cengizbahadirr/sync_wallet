@@ -6,19 +6,29 @@ import 'package:sync_wallet/features/social/models/shared_expense_model.dart';
 import 'package:sync_wallet/features/social/services/shared_expense_service.dart';
 import 'package:sync_wallet/features/social/utils/debt_calculator.dart';
 
-class FriendDetailView extends StatelessWidget {
+class FriendDetailView extends StatefulWidget {
   final UserModel friend;
 
   const FriendDetailView({super.key, required this.friend});
 
-  void _settleDebt(BuildContext context) async {
+  @override
+  State<FriendDetailView> createState() => _FriendDetailViewState();
+}
+
+class _FriendDetailViewState extends State<FriendDetailView> {
+  void _settleDebt() async {
     try {
       final myUid = FirebaseAuth.instance.currentUser!.uid;
-      await context.read<SharedExpenseService>().settleDebt(myUid, friend.uid);
+      await context.read<SharedExpenseService>().settleDebt(
+        myUid,
+        widget.friend.uid,
+      );
+      if (!mounted) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Debt settled!')));
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Error: $e')));
@@ -30,20 +40,23 @@ class FriendDetailView extends StatelessWidget {
     final myUid = FirebaseAuth.instance.currentUser!.uid;
 
     return Scaffold(
-      appBar: AppBar(title: Text(friend.displayName)),
+      appBar: AppBar(title: Text(widget.friend.displayName)),
       body: StreamBuilder<List<SharedExpenseModel>>(
         stream: context.read<SharedExpenseService>().getExpenses(myUid),
         builder: (context, snapshot) {
-          if (!snapshot.hasData)
+          if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
+          }
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
 
           final allExpenses = snapshot.data!;
-          // Filter expenses involves THIS friend
           final mutualExpenses = allExpenses
-              .where((e) => e.participantUids.contains(friend.uid))
+              .where((e) => e.participantUids.contains(widget.friend.uid))
               .toList();
           final balances = DebtCalculator.calculateDebts(allExpenses, myUid);
-          final balance = balances[friend.uid] ?? 0.0;
+          final balance = balances[widget.friend.uid] ?? 0.0;
           final isPositive = balance > 0;
 
           return Column(
@@ -58,7 +71,9 @@ class FriendDetailView extends StatelessWidget {
                       ? Colors.grey[200]
                       : (isPositive ? Colors.green[100] : Colors.red[100]),
                   borderRadius: BorderRadius.circular(16),
-                  boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 10)],
+                  boxShadow: const [
+                    BoxShadow(color: Colors.black12, blurRadius: 10),
+                  ],
                 ),
                 child: Column(
                   children: [
@@ -66,8 +81,8 @@ class FriendDetailView extends StatelessWidget {
                       balance == 0
                           ? 'All settled up!'
                           : (isPositive
-                                ? '${friend.displayName} owes you'
-                                : 'You owe ${friend.displayName}'),
+                                ? '${widget.friend.displayName} owes you'
+                                : 'You owe ${widget.friend.displayName}'),
                       style: TextStyle(
                         fontSize: 16,
                         color: balance == 0
@@ -104,7 +119,7 @@ class FriendDetailView extends StatelessWidget {
                     children: [
                       Expanded(
                         child: ElevatedButton(
-                          onPressed: () => _settleDebt(context),
+                          onPressed: _settleDebt,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: isPositive
                                 ? Colors.green
@@ -150,7 +165,7 @@ class FriendDetailView extends StatelessWidget {
                         ),
                       ),
                       subtitle: Text(
-                        '${ex.amount}₺ • ${isPayer ? "You paid" : "${friend.displayName} paid"}',
+                        '${ex.amount}₺ • ${isPayer ? "You paid" : "${widget.friend.displayName} paid"}',
                       ),
                       trailing: Text(ex.date.toString().substring(0, 10)),
                     );

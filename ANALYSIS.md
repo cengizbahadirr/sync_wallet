@@ -10,7 +10,8 @@ This document analyzes the current state of the Sync Wallet codebase against ind
 - **Indexes:** Queries like `where('isSettled', isEqualTo: false)` with `arrayContains` might require composite indexes. If not created, app will crash with a link to create them.
 
 ### Recommendations
-- **Pagination:** Implement pagination for lists (`TransactionService`, `FriendService`) to avoid reading thousands of documents at startup.
+- ✅ **Pagination:** Implemented `.limit(50)` for `TransactionService` and `SharedExpenseService`.
+- ✅ **Parallel Fetching:** Converted sequential chunk fetching in `FriendService.getFriends` to use `Future.wait`.
 - **Count Queries:** Use `count()` aggregation for dashboard summaries instead of reading all documents to calculate limits if list display isn't needed.
 - **Security Rules:** Currently nonexistent (implied "safe" for dev). **Critical:** Must implement Firestore Security Rules to prevent users from reading/writing others' data.
 

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "899576811306",
+    "project_id": "sync-wallet-584cd",
+    "storage_bucket": "sync-wallet-584cd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:899576811306:android:4ff2751902438b52319853",
+        "android_client_info": {
+          "package_name": "com.example.sync_wallet"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBAiPoBt0A0qhEZSWE1h6L9Z63A7_UmVdM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

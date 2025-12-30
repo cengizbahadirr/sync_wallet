@@ -4,8 +4,10 @@ import 'package:provider/provider.dart';
 import 'package:sync_wallet/features/auth/services/auth_service.dart';
 import 'package:sync_wallet/features/auth/services/user_service.dart';
 import 'package:sync_wallet/features/auth/views/login_view.dart';
+import 'package:sync_wallet/features/home/views/home_view.dart';
 import 'package:sync_wallet/features/personal/services/transaction_service.dart';
-import 'package:sync_wallet/features/personal/views/personal_dashboard.dart';
+import 'package:sync_wallet/features/social/services/friend_service.dart';
+import 'package:sync_wallet/features/social/services/shared_expense_service.dart';
 // import 'package:sync_wallet/firebase_options.dart'; // Uncomment when configured
 
 void main() async {
@@ -35,6 +37,8 @@ class SyncWalletApp extends StatelessWidget {
           update: (_, userService, __) => AuthService(userService: userService),
         ),
         Provider<TransactionService>(create: (_) => TransactionService()),
+        Provider<FriendService>(create: (_) => FriendService()),
+        Provider<SharedExpenseService>(create: (_) => SharedExpenseService()),
       ],
       child: MaterialApp(
         title: 'Sync Wallet',
@@ -74,7 +78,7 @@ class AuthWrapper extends StatelessWidget {
           if (user == null) {
             return const LoginView();
           }
-          return const PersonalDashboard();
+          return const HomeView();
         }
         return const Scaffold(body: Center(child: CircularProgressIndicator()));
       },

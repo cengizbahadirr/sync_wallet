@@ -169,3 +169,38 @@ Kullanıcının gelir/gider ekleyebileceği, bakiye durumunu ve harcama dağıl�
 - **Unit Tests:** `BalanceCalculator` mantığı.
 - **Gawk Check:** `REQUIREMENTS.md` içinde "zorunlu" alanların form validasyonunda olduğunu doğrula.
 - **Integration:** `main.dart` yönlendirmesi.
+
+## 8. Phase 5: Social Module (Modül 2)
+### Hedef
+Arkadaş ekleme, ortak harcama girme ve borç dengesini görüntüleme.
+
+### Services
+- **FriendService (`lib/features/social/services/friend_service.dart`):**
+  - `searchUsers(query)`: Email/Name ile arama.
+  - `sendFriendRequest(toUid)`: İstek gönderme.
+  - `acceptFriendRequest(requestId)`: İsteği kabul etme ve `users` koleksiyonunda `friends` listesini güncelleme.
+  - `getFriendRequests()`: Gelen istekleri listeleme.
+  - `getFriends()`: Arkadaş listesini getirme.
+- **SharedExpenseService (`lib/features/social/services/shared_expense_service.dart`):**
+  - `createExpense(SharedExpenseModel)`: Harcama oluşturma.
+  - `getExpenses()`: Kullanıcının dahil olduğu harcamaları getirme.
+
+### Logic (`lib/features/social/utils/debt_calculator.dart`)
+- **DebtCalculator:**
+  - `calculateDebts(List<SharedExpenseModel>, String myUid)`
+  - Borç mantığı:
+    - Harcama Tutarı / Katılımcı Sayısı = Kişi Başı Pay.
+    - Ödeyen != Katılımcı ise borç/alacak oluşur.
+    - A kişisi 300 TL ödedi, A, B, C katıldı. Kişi başı 100.
+    - A'nın bakiyesi +200 (B'den 100, C'den 100 alacaklı).
+    - B'nin bakiyesi -100 (A'ya borçlu).
+    - C'nin bakiyesi -100 (A'ya borçlu).
+
+### UI Components (`lib/features/social/views/`)
+- **FriendsView:** Arkadaş listesi, Arama, İstekler.
+- **AddSharedExpenseView:** Harcama formu (Multi-select friend list).
+- **SocialDashboard:** Borç durumu (Debt Balance) ve Geçmiş harcamalar.
+
+### Testing
+- **Unit Tests:** `DebtCalculator` için karmaşık senaryolar (Split bill).
+- **Gawk Check:** `REQUIREMENTS.md` içinde "arkadaşlık isteği", "onay mekanizması".

@@ -204,3 +204,25 @@ Arkadaş ekleme, ortak harcama girme ve borç dengesini görüntüleme.
 ### Testing
 - **Unit Tests:** `DebtCalculator` için karmaşık senaryolar (Split bill).
 - **Gawk Check:** `REQUIREMENTS.md` içinde "arkadaşlık isteği", "onay mekanizması".
+
+## 9. Phase 6: Debt Settlement & Analysis
+### Hedef
+Kullanıcıların birbirlerine olan borçlarını "Sıfırlama" (Settlement) özelliği ve kod kalitesi analizi.
+
+### Services
+- **SharedExpenseService Updates:**
+  - `settleDebt(String myUid, String friendUid)`: İki kullanıcı arasındaki tüm unsettled harcamaları bulup `isSettled: true` yapar. Transaction/Batch kullanılmalı.
+
+### UI Components (`lib/features/social/views/`)
+- **FriendDetailView:**
+  - Seçilen arkadaşla olan Bakiye durumu.
+  - "Settle Up" (Hesaplaş) butonları.
+  - Geçmiş ortak harcamalar listesi (Filtreli).
+
+### Analysis (`ANALYSIS.md`)
+- Kod yapısını inceleyip "Industry Standard" olmayan noktaları raporlama.
+- Konular: Error Handling, Firestore Reads, State Management.
+
+### Testing
+- **Unit Tests:** `DebtCalculator` reset after settlement.
+- **Gawk Check:** `REQUIREMENTS.md` içinde "sıfırlama", "hesap görme".

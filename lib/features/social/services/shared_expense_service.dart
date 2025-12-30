@@ -31,4 +31,31 @@ class SharedExpenseService {
               .toList();
         });
   }
+
+  Future<void> settleDebt(String myUid, String friendUid) async {
+    final batch = _firestore.batch();
+
+    // Find all unsettled expenses involved with these two users
+    // Note: Firestore queries have limitations. We need expenses where:
+    // 1. isSettled == false
+    // 2. participants contains myUid AND friendUid
+    // Simple query: get all unsettled for me, filter in memory for friendUid, then batch update.
+
+    final snapshot = await _firestore
+        .collection('shared_expenses')
+        .where('participantUids', arrayContains: myUid)
+        .where('isSettled', isEqualTo: false)
+        .get();
+
+    for (var doc in snapshot.docs) {
+      final data = doc.data();
+      final participants = List<String>.from(data['participantUids']);
+
+      if (participants.contains(friendUid)) {
+        batch.update(doc.reference, {'isSettled': true});
+      }
+    }
+
+    await batch.commit();
+  }
 }

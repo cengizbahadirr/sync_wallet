@@ -84,5 +84,20 @@ void main() {
       expect(balances[otherUid], 100.0);
       expect(balances[thirdUid], 100.0);
     });
+
+    test('should ignore settled expenses', () {
+      final expense = SharedExpenseModel(
+        id: '4',
+        title: 'Settled',
+        amount: 100,
+        payerUid: myUid,
+        participantUids: [myUid, otherUid],
+        date: DateTime.now(),
+        isSettled: true, // This should be ignored
+      );
+
+      final balances = DebtCalculator.calculateDebts([expense], myUid);
+      expect(balances.isEmpty, true);
+    });
   });
 }

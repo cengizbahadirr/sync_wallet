@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sync_wallet/features/auth/models/user_model.dart';
 import 'package:sync_wallet/features/social/services/friend_service.dart';
+import 'package:sync_wallet/features/social/views/friend_detail_view.dart';
 
 class FriendsView extends StatefulWidget {
   const FriendsView({super.key});
@@ -96,6 +97,12 @@ class _FriendsViewState extends State<FriendsView>
                     leading: CircleAvatar(child: Text(friend.displayName[0])),
                     title: Text(friend.displayName),
                     subtitle: Text(friend.email),
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => FriendDetailView(friend: friend),
+                      ),
+                    ),
                   );
                 },
               );

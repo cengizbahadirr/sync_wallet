@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:sync_wallet/features/core/constants/app_strings.dart';
 import 'package:sync_wallet/features/core/widgets/empty_state_widget.dart';
 import 'package:sync_wallet/features/core/widgets/gradient_balance_card.dart';
 import 'package:sync_wallet/features/personal/models/transaction_model.dart';
@@ -17,7 +18,7 @@ class PersonalDashboard extends StatelessWidget {
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
-      return const Scaffold(body: Center(child: Text('Not signed in')));
+      return Scaffold(body: Center(child: Text(AppStrings.notSignedIn)));
     }
 
     final colorScheme = Theme.of(context).colorScheme;
@@ -34,12 +35,13 @@ class PersonalDashboard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            const Text('Personal Finance'),
+            const Text(AppStrings.personalFinance),
           ],
         ),
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
+            tooltip: AppStrings.logout,
             onPressed: () => FirebaseAuth.instance.signOut(),
           ),
         ],
@@ -50,7 +52,7 @@ class PersonalDashboard extends StatelessWidget {
           MaterialPageRoute(builder: (_) => const AddTransactionView()),
         ),
         icon: const Icon(Icons.add),
-        label: const Text('Add'),
+        label: const Text(AppStrings.add),
       ),
       body: StreamBuilder<List<TransactionModel>>(
         stream: context.read<TransactionService>().getTransactions(user.uid),
@@ -64,10 +66,9 @@ class PersonalDashboard extends StatelessWidget {
           if (transactions.isEmpty) {
             return EmptyStateWidget(
               icon: Icons.receipt_long_outlined,
-              title: 'No Transactions Yet',
-              subtitle:
-                  'Start tracking your finances by adding your first transaction.',
-              actionText: 'Add Transaction',
+              title: AppStrings.noTransactionsTitle,
+              subtitle: AppStrings.noTransactionsSubtitle,
+              actionText: AppStrings.addTransaction,
               onAction: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const AddTransactionView()),
@@ -86,20 +87,18 @@ class PersonalDashboard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Premium Balance Card
                 GradientBalanceCard(
-                  title: 'Net Balance',
-                  amount: '₺${netBalance.toStringAsFixed(2)}',
+                  title: AppStrings.netBalance,
+                  amount: AppStrings.formatCurrency(netBalance),
                   icon: Icons.account_balance_wallet,
                   isPositive: netBalance >= 0,
                 ),
 
-                // Pie Chart Section
                 if (categoryTotals.isNotEmpty) ...[
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Text(
-                      'Expense Breakdown',
+                      AppStrings.expenseBreakdown,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
@@ -111,19 +110,18 @@ class PersonalDashboard extends StatelessWidget {
                   ),
                 ],
 
-                // Recent Transactions
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Recent Transactions',
+                        AppStrings.recentTransactions,
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(fontWeight: FontWeight.w600),
                       ),
                       Text(
-                        '${transactions.length} items',
+                        AppStrings.itemCount(transactions.length),
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
@@ -132,7 +130,6 @@ class PersonalDashboard extends StatelessWidget {
                   ),
                 ),
 
-                // Transaction List
                 ListView.separated(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
@@ -149,7 +146,7 @@ class PersonalDashboard extends StatelessWidget {
                     );
                   },
                 ),
-                const SizedBox(height: 80), // FAB space
+                const SizedBox(height: 80),
               ],
             ),
           );

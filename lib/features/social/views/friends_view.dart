@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sync_wallet/features/auth/models/user_model.dart';
+import 'package:sync_wallet/features/core/constants/app_strings.dart';
 import 'package:sync_wallet/features/social/services/friend_service.dart';
 import 'package:sync_wallet/features/social/views/friend_detail_view.dart';
 
@@ -46,9 +47,9 @@ class _FriendsViewState extends State<FriendsView>
       setState(() => _searchResults = results);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Error: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${AppStrings.errorOccurred}: $e')),
+      );
     } finally {
       if (mounted) {
         setState(() => _isSearching = false);
@@ -63,12 +64,12 @@ class _FriendsViewState extends State<FriendsView>
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Request sent')));
+      ).showSnackBar(const SnackBar(content: Text(AppStrings.requestSent)));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Error: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${AppStrings.errorOccurred}: $e')),
+      );
     }
   }
 
@@ -79,20 +80,20 @@ class _FriendsViewState extends State<FriendsView>
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Friends'),
+        title: const Text(AppStrings.friends),
         bottom: TabBar(
           controller: _tabController,
           tabs: const [
-            Tab(text: 'My Friends'),
-            Tab(text: 'Requests'),
-            Tab(text: 'Search'),
+            Tab(text: AppStrings.myFriends),
+            Tab(text: AppStrings.friendRequests),
+            Tab(text: AppStrings.search),
           ],
         ),
       ),
       body: TabBarView(
         controller: _tabController,
         children: [
-          // 1. My Friends List
+          // 1. Arkadaşlarım
           FutureBuilder<List<UserModel>>(
             future: friendService.getFriends(myUid),
             builder: (context, snapshot) {
@@ -100,11 +101,13 @@ class _FriendsViewState extends State<FriendsView>
                 return const Center(child: CircularProgressIndicator());
               }
               if (snapshot.hasError) {
-                return Center(child: Text('Error: ${snapshot.error}'));
+                return Center(
+                  child: Text('${AppStrings.errorOccurred}: ${snapshot.error}'),
+                );
               }
               final friends = snapshot.data ?? [];
               if (friends.isEmpty) {
-                return const Center(child: Text('No friends yet.'));
+                return Center(child: Text(AppStrings.noFriendsSubtitle));
               }
 
               return ListView.builder(
@@ -127,7 +130,7 @@ class _FriendsViewState extends State<FriendsView>
             },
           ),
 
-          // 2. Friend Requests
+          // 2. Arkadaşlık İstekleri
           StreamBuilder<QuerySnapshot>(
             stream: friendService.getRequestsStream(myUid),
             builder: (context, snapshot) {
@@ -139,7 +142,7 @@ class _FriendsViewState extends State<FriendsView>
               }
               final docs = snapshot.data!.docs;
               if (docs.isEmpty) {
-                return const Center(child: Text('No new requests.'));
+                return Center(child: Text(AppStrings.noRequestsSubtitle));
               }
 
               return ListView.builder(
@@ -153,11 +156,13 @@ class _FriendsViewState extends State<FriendsView>
                     future: friendService.getUser(fromUid),
                     builder: (context, userSnap) {
                       if (!userSnap.hasData) {
-                        return const ListTile(title: Text('Loading...'));
+                        return ListTile(title: Text(AppStrings.loading));
                       }
                       final user = userSnap.data!;
                       return ListTile(
-                        title: Text('${user.displayName} wants to be friends'),
+                        title: Text(
+                          '${user.displayName} ${AppStrings.wantsToBeFriends}',
+                        ),
                         subtitle: Text(user.email),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -176,7 +181,7 @@ class _FriendsViewState extends State<FriendsView>
                             IconButton(
                               icon: const Icon(Icons.close, color: Colors.red),
                               onPressed: () {
-                                /* Reject logic */
+                                /* Reddetme mantığı */
                               },
                             ),
                           ],
@@ -189,7 +194,7 @@ class _FriendsViewState extends State<FriendsView>
             },
           ),
 
-          // 3. Search
+          // 3. Arama
           Column(
             children: [
               Padding(
@@ -200,7 +205,7 @@ class _FriendsViewState extends State<FriendsView>
                       child: TextField(
                         controller: _searchController,
                         decoration: const InputDecoration(
-                          hintText: 'Search by exact email',
+                          hintText: AppStrings.searchByEmail,
                         ),
                       ),
                     ),

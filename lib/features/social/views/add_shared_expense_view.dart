@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sync_wallet/features/auth/models/user_model.dart';
+import 'package:sync_wallet/features/core/constants/app_strings.dart';
 import 'package:sync_wallet/features/social/models/shared_expense_model.dart';
 import 'package:sync_wallet/features/social/services/friend_service.dart';
 import 'package:sync_wallet/features/social/services/shared_expense_service.dart';
@@ -27,26 +28,33 @@ class _AddSharedExpenseViewState extends State<AddSharedExpenseView> {
     super.initState();
     _loadFriends();
     _payerUid = FirebaseAuth.instance.currentUser!.uid;
-    _selectedParticipantUids.add(
-      _payerUid!,
-    ); // I am always a participant by default? Or selectable.
+    _selectedParticipantUids.add(_payerUid!);
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _amountController.dispose();
+    super.dispose();
   }
 
   void _loadFriends() async {
     final myUid = FirebaseAuth.instance.currentUser!.uid;
     final friends = await context.read<FriendService>().getFriends(myUid);
-    setState(() {
-      _friends = friends;
-    });
+    if (mounted) {
+      setState(() {
+        _friends = friends;
+      });
+    }
   }
 
   void _saveExpense() async {
     if (_titleController.text.isEmpty ||
         _amountController.text.isEmpty ||
         _selectedParticipantUids.isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Please fill all fields')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text(AppStrings.errorFillAllFields)),
+      );
       return;
     }
 
@@ -65,9 +73,9 @@ class _AddSharedExpenseViewState extends State<AddSharedExpenseView> {
       if (mounted) Navigator.pop(context);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Error: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${AppStrings.errorOccurred}: $e')),
+        );
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -79,7 +87,7 @@ class _AddSharedExpenseViewState extends State<AddSharedExpenseView> {
     final myUid = FirebaseAuth.instance.currentUser!.uid;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Add Shared Expense')),
+      appBar: AppBar(title: const Text(AppStrings.addSharedExpense)),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(
@@ -87,21 +95,33 @@ class _AddSharedExpenseViewState extends State<AddSharedExpenseView> {
           children: [
             TextField(
               controller: _titleController,
-              decoration: const InputDecoration(labelText: 'Title'),
+              decoration: InputDecoration(
+                labelText: AppStrings.title,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
             ),
+            const SizedBox(height: 16),
             TextField(
               controller: _amountController,
-              decoration: const InputDecoration(labelText: 'Amount'),
+              decoration: InputDecoration(
+                labelText: AppStrings.amount,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
               keyboardType: TextInputType.number,
             ),
             const SizedBox(height: 16),
-            const Text(
-              'Participants',
-              style: TextStyle(fontWeight: FontWeight.bold),
+            Text(
+              AppStrings.participants,
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
-            // Me logic
             CheckboxListTile(
-              title: const Text('Me'),
+              title: Text(AppStrings.me),
               value: _selectedParticipantUids.contains(myUid),
               onChanged: (val) {
                 setState(() {
@@ -129,12 +149,17 @@ class _AddSharedExpenseViewState extends State<AddSharedExpenseView> {
               ),
             ),
             const SizedBox(height: 16),
-            const Text('Payer', style: TextStyle(fontWeight: FontWeight.bold)),
+            Text(
+              AppStrings.payer,
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+            ),
             DropdownButton<String>(
               value: _payerUid,
               isExpanded: true,
               items: [
-                DropdownMenuItem(value: myUid, child: const Text('Me')),
+                DropdownMenuItem(value: myUid, child: Text(AppStrings.me)),
                 ..._friends.map(
                   (f) => DropdownMenuItem(
                     value: f.uid,
@@ -147,9 +172,15 @@ class _AddSharedExpenseViewState extends State<AddSharedExpenseView> {
             const SizedBox(height: 24),
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton(
+              child: FilledButton(
                 onPressed: _isLoading ? null : _saveExpense,
-                child: const Text('Save Expense'),
+                child: _isLoading
+                    ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Text(AppStrings.saveExpense),
               ),
             ),
           ],

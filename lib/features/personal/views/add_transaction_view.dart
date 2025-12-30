@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sync_wallet/features/auth/widgets/auth_button.dart';
 import 'package:sync_wallet/features/auth/widgets/auth_text_field.dart';
+import 'package:sync_wallet/features/core/constants/app_strings.dart';
 import 'package:sync_wallet/features/personal/models/transaction_model.dart';
 import 'package:sync_wallet/features/personal/services/transaction_service.dart';
 import 'package:uuid/uuid.dart';
@@ -17,22 +18,29 @@ class AddTransactionView extends StatefulWidget {
 class _AddTransactionViewState extends State<AddTransactionView> {
   final _amountController = TextEditingController();
   final _descriptionController = TextEditingController();
-  String _selectedCategory = 'Food';
+  String _selectedCategory = AppStrings.categoryFood;
   String _selectedType = 'expense';
   DateTime _selectedDate = DateTime.now();
   bool _isLoading = false;
 
   final List<String> _categories = [
-    'Food',
-    'Transport',
-    'Bills',
-    'Salary',
-    'Entertainment',
-    'Shopping',
-    'Education',
-    'Health',
-    'Other',
+    AppStrings.categoryFood,
+    AppStrings.categoryTransport,
+    AppStrings.categoryBills,
+    AppStrings.categorySalary,
+    AppStrings.categoryEntertainment,
+    AppStrings.categoryShopping,
+    AppStrings.categoryEducation,
+    AppStrings.categoryHealth,
+    AppStrings.categoryOther,
   ];
+
+  @override
+  void dispose() {
+    _amountController.dispose();
+    _descriptionController.dispose();
+    super.dispose();
+  }
 
   Future<void> _selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
@@ -51,16 +59,16 @@ class _AddTransactionViewState extends State<AddTransactionView> {
   void _saveTransaction() async {
     final amountText = _amountController.text;
     if (amountText.isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Please enter an amount')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text(AppStrings.errorEmptyAmount)),
+      );
       return;
     }
 
     final amount = double.tryParse(amountText);
     if (amount == null || amount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a valid positive amount')),
+        const SnackBar(content: Text(AppStrings.errorInvalidAmount)),
       );
       return;
     }
@@ -82,9 +90,9 @@ class _AddTransactionViewState extends State<AddTransactionView> {
       if (mounted) Navigator.pop(context);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Error saving transaction: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${AppStrings.errorOccurred}: $e')),
+        );
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -93,28 +101,27 @@ class _AddTransactionViewState extends State<AddTransactionView> {
 
   @override
   Widget build(BuildContext context) {
-    // "Zorunlu" alanlar validation
     final isFormValid = _amountController.text.isNotEmpty;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Add Transaction')),
+      appBar: AppBar(title: const Text(AppStrings.addTransaction)),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            // Type Selection
+            // Tür Seçimi
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 ChoiceChip(
-                  label: const Text('Expense'),
+                  label: Text(AppStrings.expense),
                   selected: _selectedType == 'expense',
                   onSelected: (selected) =>
                       setState(() => _selectedType = 'expense'),
                 ),
                 const SizedBox(width: 8),
                 ChoiceChip(
-                  label: const Text('Income'),
+                  label: Text(AppStrings.income),
                   selected: _selectedType == 'income',
                   onSelected: (selected) =>
                       setState(() => _selectedType = 'income'),
@@ -124,16 +131,18 @@ class _AddTransactionViewState extends State<AddTransactionView> {
             const SizedBox(height: 16),
             AuthTextField(
               controller: _amountController,
-              label: 'Amount (Required)',
+              label: AppStrings.amountRequired,
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
-              decoration: const InputDecoration(
-                labelText: 'Category (Required)',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: AppStrings.categoryRequired,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
               items: _categories
                   .map((c) => DropdownMenuItem(value: c, child: Text(c)))
@@ -143,29 +152,29 @@ class _AddTransactionViewState extends State<AddTransactionView> {
             const SizedBox(height: 16),
             ListTile(
               title: Text(
-                'Date: ${_selectedDate.toLocal().toString().split(' ')[0]}',
+                '${AppStrings.date}: ${_selectedDate.toLocal().toString().split(' ')[0]}',
               ),
               trailing: const Icon(Icons.calendar_today),
               onTap: () => _selectDate(context),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-                side: const BorderSide(color: Colors.grey),
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(color: Theme.of(context).colorScheme.outline),
               ),
             ),
             const SizedBox(height: 16),
             TextField(
               controller: _descriptionController,
-              decoration: const InputDecoration(
-                labelText: 'Description (Optional)',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: AppStrings.descriptionOptional,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
             const SizedBox(height: 24),
             AuthButton(
-              text: 'Save Transaction',
-              onPressed: isFormValid
-                  ? _saveTransaction
-                  : () {}, // Basic validation binding
+              text: AppStrings.saveTransaction,
+              onPressed: isFormValid ? _saveTransaction : () {},
               isLoading: _isLoading,
             ),
           ],

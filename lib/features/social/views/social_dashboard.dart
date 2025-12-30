@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:sync_wallet/features/core/constants/app_strings.dart';
 import 'package:sync_wallet/features/core/widgets/empty_state_widget.dart';
 import 'package:sync_wallet/features/social/models/shared_expense_model.dart';
 import 'package:sync_wallet/features/social/services/friend_service.dart';
@@ -19,10 +20,11 @@ class SocialDashboard extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Social Finance'),
+        title: const Text(AppStrings.socialFinance),
         actions: [
           IconButton(
             icon: const Icon(Icons.people_outline),
+            tooltip: AppStrings.friends,
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const FriendsView()),
@@ -36,7 +38,7 @@ class SocialDashboard extends StatelessWidget {
           MaterialPageRoute(builder: (_) => const AddSharedExpenseView()),
         ),
         icon: const Icon(Icons.add),
-        label: const Text('Split'),
+        label: const Text(AppStrings.split),
       ),
       body: StreamBuilder<List<SharedExpenseModel>>(
         stream: context.read<SharedExpenseService>().getExpenses(myUid),
@@ -51,9 +53,9 @@ class SocialDashboard extends StatelessWidget {
           if (expenses.isEmpty) {
             return EmptyStateWidget(
               icon: Icons.group_outlined,
-              title: 'No Shared Expenses',
-              subtitle: 'Add friends and start splitting bills together!',
-              actionText: 'Add Friends',
+              title: AppStrings.noSharedExpensesTitle,
+              subtitle: AppStrings.noSharedExpensesSubtitle,
+              actionText: AppStrings.addFriend,
               onAction: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const FriendsView()),
@@ -65,12 +67,11 @@ class SocialDashboard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Debt Balance Cards
                 if (balances.isNotEmpty) ...[
                   Padding(
                     padding: const EdgeInsets.all(16),
                     child: Text(
-                      'Balance Summary',
+                      AppStrings.balanceSummary,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
@@ -90,7 +91,8 @@ class SocialDashboard extends StatelessWidget {
                         return FutureBuilder(
                           future: context.read<FriendService>().getUser(uid),
                           builder: (context, userSnap) {
-                            final name = userSnap.data?.displayName ?? 'User';
+                            final name =
+                                userSnap.data?.displayName ?? 'Kullanıcı';
 
                             return Container(
                               width: 160,
@@ -119,7 +121,9 @@ class SocialDashboard extends StatelessWidget {
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
-                                        isPositive ? 'Owes you' : 'You owe',
+                                        isPositive
+                                            ? AppStrings.owesYou
+                                            : AppStrings.youOwe,
                                         style: TextStyle(
                                           fontSize: 12,
                                           color: isPositive
@@ -131,7 +135,7 @@ class SocialDashboard extends StatelessWidget {
                                       ),
                                       const SizedBox(height: 8),
                                       Text(
-                                        '₺${amount.abs().toStringAsFixed(0)}',
+                                        AppStrings.formatCurrency(amount.abs()),
                                         style: TextStyle(
                                           fontSize: 22,
                                           fontWeight: FontWeight.bold,
@@ -154,11 +158,10 @@ class SocialDashboard extends StatelessWidget {
 
                 const Divider(height: 32),
 
-                // Recent Shared Expenses
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Text(
-                    'Recent Shared Expenses',
+                    AppStrings.recentSharedExpenses,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
@@ -197,7 +200,7 @@ class SocialDashboard extends StatelessWidget {
                           ),
                         ),
                         subtitle: Text(
-                          '₺${ex.amount.toStringAsFixed(0)} • ${isPayer ? "You paid" : "Other paid"}',
+                          '${AppStrings.formatCurrency(ex.amount)} • ${isPayer ? AppStrings.youPaid : AppStrings.otherPaid}',
                         ),
                         trailing: Text(
                           ex.date.toString().substring(0, 10),

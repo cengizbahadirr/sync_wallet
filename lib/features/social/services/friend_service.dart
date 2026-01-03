@@ -8,20 +8,25 @@ class FriendService {
   FriendService({FirebaseFirestore? firestore})
     : _firestore = firestore ?? FirebaseFirestore.instance;
 
-  Future<List<UserModel>> searchUsers(String query) async {
+  Future<List<UserModel>> searchUsers(String query, String currentUid) async {
     if (query.isEmpty) return [];
 
-    // Simple search by email (exact match for now, or startWith)
-    // Firestore simple query limitations apply.
-    final snapshot = await _firestore
-        .collection('users')
-        .where('email', isEqualTo: query)
-        .get();
+    try {
+      // Search by username (lowercase)
+      final snapshot = await _firestore
+          .collection('users')
+          .where('username', isEqualTo: query.toLowerCase())
+          .get();
 
-    // Also try to search by display name (optional implementation detail)
-    // For this prototype, email exact match is safer for @ogr.sdu requirements
-
-    return snapshot.docs.map((doc) => UserModel.fromJson(doc.data())).toList();
+      return snapshot.docs
+          .map((doc) => UserModel.fromJson(doc.data()))
+          .where((user) => user.uid != currentUid) // Filter out self
+          .toList();
+    } catch (e) {
+      // Index error catch: If index is needed, Firestore throws error.
+      // We can propagate it or return empty.
+      rethrow;
+    }
   }
 
   Future<void> sendFriendRequest(String currentUid, String toUid) async {

@@ -15,7 +15,7 @@ class RegisterView extends StatefulWidget {
 class _RegisterViewState extends State<RegisterView> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
-  final _studentNumberController = TextEditingController();
+  final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _isLoading = false;
   String? _errorMessage;
@@ -24,12 +24,18 @@ class _RegisterViewState extends State<RegisterView> {
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
-    _studentNumberController.dispose();
+    _usernameController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
 
   void _register() async {
+    final username = _usernameController.text.trim();
+    if (username.contains(' ') || RegExp(r'[^\x00-\x7F]').hasMatch(username)) {
+      setState(() => _errorMessage = AppStrings.errorInvalidUsername);
+      return;
+    }
+
     setState(() {
       _isLoading = true;
       _errorMessage = null;
@@ -40,12 +46,14 @@ class _RegisterViewState extends State<RegisterView> {
         email: _emailController.text.trim(),
         password: _passwordController.text,
         name: _nameController.text.trim(),
-        studentNumber: _studentNumberController.text.trim(),
+        username: username.toLowerCase(),
       );
       if (mounted) Navigator.pop(context);
     } catch (e) {
       if (mounted) {
-        setState(() => _errorMessage = e.toString());
+        setState(
+          () => _errorMessage = e.toString().replaceAll('Exception: ', ''),
+        );
       }
     } finally {
       if (mounted) {
@@ -78,9 +86,9 @@ class _RegisterViewState extends State<RegisterView> {
                 ),
                 const SizedBox(height: 16),
                 AuthTextField(
-                  controller: _studentNumberController,
-                  label: AppStrings.studentNumber,
-                  keyboardType: TextInputType.number,
+                  controller: _usernameController,
+                  label: AppStrings.username,
+                  // hint parameter removed as it is not supported by AuthTextField
                 ),
                 const SizedBox(height: 16),
                 AuthTextField(

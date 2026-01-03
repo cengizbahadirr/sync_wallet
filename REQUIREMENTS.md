@@ -16,7 +16,7 @@
 
 ## [cite_start]3. Modül 2: Sosyal Harcama Yönetimi [cite: 28]
 [cite_start]Arkadaşlarla ortak hesap yönetimi ve borç paylaşımı. [cite: 29]
-- [cite_start]**Arkadaş Yönetimi:** E-posta veya kullanıcı adı ile arama ve onaylı arkadaşlık sistemi. [cite: 33, 34, 36]
+- [cite_start]**Arkadaş Yönetimi:** **Kullanıcı adı** ile arama ve onaylı arkadaşlık sistemi. [cite: 33, 34, 36]
 - [cite_start]**Ortak Harcama:** Harcama adı, toplam tutar, katılımcı seçimi ve ödeyen kişi belirleme. [cite: 40, 42, 44]
 - [cite_start]**Denge Ekranı:** Kimin kime ne kadar borcu olduğunu listeleyen net bakiye durumu. [cite: 49, 51, 52]
 - [cite_start]**Borç Sıfırlama:** "Ödeme Aldım/Yaptım" butonu ile bakiyeyi güncelleme. [cite: 57, 58]

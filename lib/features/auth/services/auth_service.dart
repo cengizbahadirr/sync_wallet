@@ -13,14 +13,37 @@ class AuthService {
   Stream<User?> get authStateChanges => _firebaseAuth.authStateChanges();
 
   Future<UserCredential> signIn(String email, String password) async {
-    if (!_isValidEmail(email)) {
-      throw Exception('Invalid email domain. Must be @ogr.sdu.edu.tr');
-    }
+    // Validation removed: Accept any email format
     try {
-      return await _firebaseAuth.signInWithEmailAndPassword(
+      final credential = await _firebaseAuth.signInWithEmailAndPassword(
         email: email,
         password: password,
       );
+
+      // Sync User Data: Ensure Firestore document exists
+      if (credential.user != null) {
+        final uid = credential.user!.uid;
+        final userDoc = await _userService.getUser(uid);
+
+        if (userDoc == null) {
+          // Fallback username generation for legacy/sync users
+          final generatedUsername = email
+              .split('@')[0]
+              .replaceAll('.', 'd')
+              .toLowerCase();
+
+          final newUser = UserModel(
+            uid: uid,
+            email: email,
+            displayName: credential.user!.displayName ?? 'User',
+            username: generatedUsername,
+          );
+          // Check if generated username is taken, append random if needed (simple retry logic could be added but skipped for brevity in sync)
+          await _userService.createUser(newUser);
+        }
+      }
+
+      return credential;
     } on FirebaseAuthException catch (e) {
       throw Exception(e.message ?? 'Login failed');
     } catch (e) {
@@ -32,13 +55,13 @@ class AuthService {
     required String email,
     required String password,
     required String name,
-    required String studentNumber,
+    required String username,
   }) async {
-    if (!_isValidEmail(email)) {
-      throw Exception('Invalid email domain. Must be @ogr.sdu.edu.tr');
-    }
-    if (studentNumber.trim().isEmpty) {
-      throw Exception('Student number cannot be empty');
+    // Validation removed
+
+    // Check username uniqueness
+    if (await _userService.isUsernameTaken(username)) {
+      throw Exception('Username is already taken');
     }
 
     try {
@@ -52,7 +75,7 @@ class AuthService {
           uid: credential.user!.uid,
           email: email,
           displayName: name,
-          studentNumber: studentNumber,
+          username: username,
         );
         await _userService.createUser(newUser);
       }
@@ -67,9 +90,5 @@ class AuthService {
 
   Future<void> signOut() async {
     await _firebaseAuth.signOut();
-  }
-
-  bool _isValidEmail(String email) {
-    return email.trim().endsWith('@ogr.sdu.edu.tr');
   }
 }

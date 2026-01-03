@@ -2,14 +2,14 @@ class UserModel {
   final String uid;
   final String email;
   final String displayName;
-  final String studentNumber;
+  final String username;
   final List<String> friends;
 
   UserModel({
     required this.uid,
     required this.email,
     required this.displayName,
-    required this.studentNumber,
+    required this.username,
     this.friends = const [],
   });
 
@@ -18,7 +18,7 @@ class UserModel {
       'uid': uid,
       'email': email,
       'displayName': displayName,
-      'studentNumber': studentNumber,
+      'username': username,
       'friends': friends,
     };
   }
@@ -28,7 +28,7 @@ class UserModel {
       uid: json['uid'] as String,
       email: json['email'] as String,
       displayName: json['displayName'] as String,
-      studentNumber: json['studentNumber'] as String,
+      username: json['username'] as String,
       friends: List<String>.from(json['friends'] as List? ?? []),
     );
   }

@@ -26,4 +26,17 @@ class UserService {
       throw Exception('Failed to get user: $e');
     }
   }
+
+  Future<bool> isUsernameTaken(String username) async {
+    try {
+      final query = await _firestore
+          .collection('users')
+          .where('username', isEqualTo: username.toLowerCase())
+          .limit(1)
+          .get();
+      return query.docs.isNotEmpty;
+    } catch (e) {
+      throw Exception('Failed to check username availability: $e');
+    }
+  }
 }

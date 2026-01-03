@@ -72,7 +72,7 @@ class AppStrings {
   static const String myFriends = 'Arkadaşlarım';
   static const String friendRequests = 'İstekler';
   static const String search = 'Ara';
-  static const String searchByEmail = 'E-posta ile ara';
+  static const String searchByUsername = 'Kullanıcı adı ile ara';
   static const String addFriend = 'Arkadaş Ekle';
   static const String requestSent = 'İstek gönderildi';
   static const String wantsToBeFriends = 'arkadaş olmak istiyor';
@@ -84,7 +84,8 @@ class AppStrings {
   static const String email = 'E-posta';
   static const String password = 'Şifre';
   static const String name = 'Ad Soyad';
-  static const String studentNumber = 'Öğrenci Numarası';
+  static const String username = 'Kullanıcı Adı';
+  static const String usernameRequired = 'Kullanıcı adı (Zorunlu)';
   static const String dontHaveAccount = 'Hesabın yok mu? Kayıt ol';
   static const String alreadyHaveAccount = 'Hesabın var mı? Giriş yap';
 
@@ -113,6 +114,9 @@ class AppStrings {
   static const String errorCannotAddYourself = 'Kendinizi ekleyemezsiniz';
   static const String errorAlreadyFriends = 'Zaten arkadaşsınız';
   static const String errorRequestExists = 'İstek zaten gönderildi';
+  static const String errorUsernameTaken = 'Bu kullanıcı adı zaten alınmış';
+  static const String errorInvalidUsername =
+      'Kullanıcı adı geçersiz (Türkçe karakter/boşluk olamaz)';
 
   // ========== Onay Mesajları ==========
   static const String success = 'Başarılı';

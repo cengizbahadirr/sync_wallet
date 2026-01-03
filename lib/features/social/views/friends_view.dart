@@ -39,9 +39,11 @@ class _FriendsViewState extends State<FriendsView>
       return;
     }
     setState(() => _isSearching = true);
+    final myUid = FirebaseAuth.instance.currentUser!.uid;
     try {
       final results = await context.read<FriendService>().searchUsers(
         _searchController.text,
+        myUid,
       );
       if (!mounted) return;
       setState(() => _searchResults = results);
@@ -205,7 +207,7 @@ class _FriendsViewState extends State<FriendsView>
                       child: TextField(
                         controller: _searchController,
                         decoration: const InputDecoration(
-                          hintText: AppStrings.searchByEmail,
+                          hintText: AppStrings.searchByUsername,
                         ),
                       ),
                     ),

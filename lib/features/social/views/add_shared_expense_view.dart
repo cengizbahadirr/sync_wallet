@@ -19,6 +19,9 @@ class _AddSharedExpenseViewState extends State<AddSharedExpenseView> {
   final _titleController = TextEditingController();
   final _amountController = TextEditingController();
   final List<String> _selectedParticipantUids = [];
+  final Map<String, TextEditingController> _individualAmountControllers = {};
+  bool _isUnequalSplit = false;
+  double _calculatedTotal = 0.0;
   String? _payerUid;
   List<UserModel> _friends = [];
   bool _isLoading = false;
@@ -29,6 +32,26 @@ class _AddSharedExpenseViewState extends State<AddSharedExpenseView> {
     _loadFriends();
     _payerUid = FirebaseAuth.instance.currentUser!.uid;
     _selectedParticipantUids.add(_payerUid!);
+  }
+
+  TextEditingController _getControllerFor(String uid) {
+    if (!_individualAmountControllers.containsKey(uid)) {
+      _individualAmountControllers[uid] = TextEditingController();
+    }
+    return _individualAmountControllers[uid]!;
+  }
+
+  void _calculateTotalAmount() {
+    if (!_isUnequalSplit) return;
+    double total = 0.0;
+    for (var controller in _individualAmountControllers.values) {
+      if (controller.text.isNotEmpty) {
+        total += double.tryParse(controller.text) ?? 0.0;
+      }
+    }
+    setState(() {
+      _calculatedTotal = total;
+    });
   }
 
   @override
@@ -50,7 +73,7 @@ class _AddSharedExpenseViewState extends State<AddSharedExpenseView> {
 
   void _saveExpense() async {
     if (_titleController.text.isEmpty ||
-        _amountController.text.isEmpty ||
+        (!_isUnequalSplit && _amountController.text.isEmpty) ||
         _selectedParticipantUids.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text(AppStrings.errorFillAllFields)),
@@ -58,14 +81,49 @@ class _AddSharedExpenseViewState extends State<AddSharedExpenseView> {
       return;
     }
 
+    if (_isUnequalSplit) {
+      _calculateTotalAmount();
+      if (_calculatedTotal <= 0) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Toplam tutar 0 olamaz')));
+        return;
+      }
+      // Check if all selected participants have amounts
+      for (var uid in _selectedParticipantUids) {
+        if (_individualAmountControllers[uid]?.text.isEmpty ?? true) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Lütfen tüm katılımcı tutarlarını girin'),
+            ),
+          );
+          return;
+        }
+      }
+    }
+
     setState(() => _isLoading = true);
     try {
+      final Map<String, double>? individualAmounts = _isUnequalSplit
+          ? _individualAmountControllers.map(
+              (key, value) => MapEntry(key, double.parse(value.text)),
+            )
+          : null;
+
+      final amount = _isUnequalSplit
+          ? _calculatedTotal
+          : double.parse(_amountController.text);
+
       final expense = SharedExpenseModel(
         id: const Uuid().v4(),
         title: _titleController.text,
-        amount: double.parse(_amountController.text),
+        amount: amount,
         payerUid: _payerUid!,
+        payerName: _payerUid == FirebaseAuth.instance.currentUser!.uid
+            ? (FirebaseAuth.instance.currentUser!.displayName ?? 'Kullanıcı')
+            : _friends.firstWhere((f) => f.uid == _payerUid!).displayName,
         participantUids: _selectedParticipantUids,
+        individualAmounts: individualAmounts,
         date: DateTime.now(),
       );
 
@@ -103,16 +161,55 @@ class _AddSharedExpenseViewState extends State<AddSharedExpenseView> {
               ),
             ),
             const SizedBox(height: 16),
-            TextField(
-              controller: _amountController,
-              decoration: InputDecoration(
-                labelText: AppStrings.amount,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+            if (!_isUnequalSplit) ...[
+              TextField(
+                controller: _amountController,
+                decoration: InputDecoration(
+                  labelText: AppStrings.amount,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
+                keyboardType: TextInputType.number,
               ),
-              keyboardType: TextInputType.number,
+              const SizedBox(height: 16),
+            ],
+            SwitchListTile(
+              title: const Text(AppStrings.enterIndividualAmounts),
+              value: _isUnequalSplit,
+              onChanged: (val) {
+                setState(() {
+                  _isUnequalSplit = val;
+                  if (val) {
+                    _amountController.clear();
+                    for (var uid in _selectedParticipantUids) {
+                      if (!_individualAmountControllers.containsKey(uid)) {
+                        _individualAmountControllers[uid] =
+                            TextEditingController();
+                      }
+                    }
+                  } else {
+                    // Reset individual controllers when disabled
+                    _individualAmountControllers.clear();
+                    _calculateTotalAmount();
+                  }
+                });
+              },
             ),
+            if (_isUnequalSplit) ...[
+              const SizedBox(height: 8),
+              if (_calculatedTotal > 0)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Text(
+                    'Toplam: ${AppStrings.formatCurrency(_calculatedTotal)}',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+                ),
+            ],
             const SizedBox(height: 16),
             Text(
               AppStrings.participants,
@@ -121,7 +218,27 @@ class _AddSharedExpenseViewState extends State<AddSharedExpenseView> {
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             CheckboxListTile(
-              title: Text(AppStrings.me),
+              contentPadding: EdgeInsets.zero,
+              title: _isUnequalSplit
+                  ? Row(
+                      children: [
+                        Text(AppStrings.me),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: TextField(
+                            controller: _getControllerFor(myUid),
+                            decoration: const InputDecoration(
+                              labelText: 'Tutar',
+                              isDense: true,
+                              border: OutlineInputBorder(),
+                            ),
+                            keyboardType: TextInputType.number,
+                            onChanged: (_) => _calculateTotalAmount(),
+                          ),
+                        ),
+                      ],
+                    )
+                  : Text(AppStrings.me),
               value: _selectedParticipantUids.contains(myUid),
               onChanged: (val) {
                 setState(() {
@@ -129,13 +246,37 @@ class _AddSharedExpenseViewState extends State<AddSharedExpenseView> {
                     _selectedParticipantUids.add(myUid);
                   } else {
                     _selectedParticipantUids.remove(myUid);
+                    if (_isUnequalSplit)
+                      _individualAmountControllers.remove(myUid);
                   }
+                  _calculateTotalAmount();
                 });
               },
             ),
             ..._friends.map(
               (friend) => CheckboxListTile(
-                title: Text(friend.displayName),
+                contentPadding: EdgeInsets.zero,
+                title: _isUnequalSplit
+                    ? Row(
+                        children: [
+                          Expanded(child: Text(friend.displayName)),
+                          const SizedBox(width: 8),
+                          SizedBox(
+                            width: 120,
+                            child: TextField(
+                              controller: _getControllerFor(friend.uid),
+                              decoration: const InputDecoration(
+                                labelText: 'Tutar',
+                                isDense: true,
+                                border: OutlineInputBorder(),
+                              ),
+                              keyboardType: TextInputType.number,
+                              onChanged: (_) => _calculateTotalAmount(),
+                            ),
+                          ),
+                        ],
+                      )
+                    : Text(friend.displayName),
                 value: _selectedParticipantUids.contains(friend.uid),
                 onChanged: (val) {
                   setState(() {
@@ -143,7 +284,10 @@ class _AddSharedExpenseViewState extends State<AddSharedExpenseView> {
                       _selectedParticipantUids.add(friend.uid);
                     } else {
                       _selectedParticipantUids.remove(friend.uid);
+                      if (_isUnequalSplit)
+                        _individualAmountControllers.remove(friend.uid);
                     }
+                    _calculateTotalAmount();
                   });
                 },
               ),

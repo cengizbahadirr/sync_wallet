@@ -30,7 +30,7 @@
 | Modül | Özellikler |
 |-------|-----------|
 | 🏦 **Kişisel Finans** | Gelir/gider takibi, kategori bazlı analiz, görsel grafikler |
-| 👥 **Sosyal Gider** | Arkadaş ekleme, gider paylaşımı, borç hesaplama |
+| 👥 **Sosyal Gider** | Arkadaş ekleme, gider bölüşümü, borç hesaplama |
 | ⚖️ **Borç Yönetimi** | Otomatik bakiye hesaplama, tek tıkla sıfırlama |
 
 ---
@@ -59,36 +59,34 @@
 lib/
 ├── main.dart                    # Uygulama giriş noktası
 ├── features/
-│   ├── core/                    # 🔧 Ortak bileşenler
-│   │   ├── theme/
-│   │   │   └── app_theme.dart   # Material 3 tema sistemi
-│   │   └── widgets/
-│   │       ├── empty_state_widget.dart
-│   │       └── gradient_balance_card.dart
-│   │
-│   ├── auth/                    # 🔐 Kimlik doğrulama
-│   │   ├── models/
-│   │   ├── services/
-│   │   ├── views/
-│   │   └── widgets/
-│   │
-│   ├── personal/                # 💵 Kişisel finans modülü
-│   │   ├── models/
-│   │   ├── services/
-│   │   ├── utils/
-│   │   ├── views/
-│   │   └── widgets/
-│   │
-│   ├── social/                  # 👥 Sosyal gider modülü
-│   │   ├── models/
-│   │   ├── services/
-│   │   ├── utils/
-│   │   └── views/
-│   │
-│   └── home/                    # 🏠 Ana sayfa navigasyonu
-│       └── views/
+├── core/                    # 🔧 Ortak bileşenler
+│   ├── theme/
+│   │   └── app_theme.dart   # Material 3 tema sistemi
+│   └── widgets/
+│       ├── empty_state_widget.dart
+│       └── gradient_balance_card.dart
 │
-└── test/                        # ✅ Unit & Widget testleri
+├── auth/                    # 🔐 Kimlik doğrulama
+│   ├── models/
+│   ├── services/
+│   ├── views/
+│   └── widgets/
+│
+├── personal/                # 💵 Kişisel finans modülü
+│   ├── models/
+│   ├── services/
+│   ├── utils/
+│   ├── views/
+│   └── widgets/
+│
+├── social/                  # 👥 Sosyal gider modülü
+│   ├── models/
+│   ├── services/
+│   ├── utils/
+│   └── views/
+│
+└── home/                    # 🏠 Ana sayfa navigasyonu
+    └── views/
 ```
 
 ---
@@ -152,15 +150,16 @@ void _settleDebt() async {
 - ✅ İşlem geçmişi
 
 ### Sosyal Gider Paylaşımı 👥
-- ✅ Arkadaş arama ve ekleme
+- ✅ Arkadaş arama ve ekleme (**Kullanıcı Adı ile**)
 - ✅ Arkadaşlık istekleri (gönder/kabul)
 - ✅ Ortak gider oluşturma
 - ✅ Otomatik borç hesaplama
 - ✅ Tek tıkla borç sıfırlama
 
-### Güvenlik 🔐
+### Güvenlik & Yetkilendirme 🔐
 - ✅ Firebase Authentication
-- ✅ `@ogr.sdu.edu.tr` e-posta doğrulaması
+- ✅ **Kullanıcı Adı Sistemi:** Her kullanıcı için benzersiz kimlik
+- ✅ **Evrensel Erişim:** E-posta kısıtlaması yok
 - ✅ Firestore batch write ile atomik işlemler
 
 ---

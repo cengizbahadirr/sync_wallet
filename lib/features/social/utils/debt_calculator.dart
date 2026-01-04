@@ -13,22 +13,35 @@ class DebtCalculator {
     for (var expense in expenses) {
       if (expense.isSettled) continue;
 
-      final double splitAmount =
-          expense.amount / expense.participantUids.length;
       final bool amPayer = expense.payerUid == myUid;
       final bool amParticipant = expense.participantUids.contains(myUid);
+      final bool hasIndividualAmounts =
+          expense.individualAmounts != null &&
+          expense.individualAmounts!.isNotEmpty;
 
       if (amPayer) {
-        // I paid. Everyone else who participated owes me 'splitAmount'.
+        // I paid. Everyone else who participated owes me.
         for (var uid in expense.participantUids) {
           if (uid != myUid) {
-            balances[uid] = (balances[uid] ?? 0) + splitAmount;
+            double amountOwed;
+            if (hasIndividualAmounts) {
+              amountOwed = expense.individualAmounts![uid] ?? 0.0;
+            } else {
+              amountOwed = expense.amount / expense.participantUids.length;
+            }
+            balances[uid] = (balances[uid] ?? 0) + amountOwed;
           }
         }
       } else if (amParticipant) {
-        // Someone else paid, and I participated. I owe the payer 'splitAmount'.
+        // Someone else paid, and I participated. I owe the payer.
         final payer = expense.payerUid;
-        balances[payer] = (balances[payer] ?? 0) - splitAmount;
+        double amountIOwe;
+        if (hasIndividualAmounts) {
+          amountIOwe = expense.individualAmounts![myUid] ?? 0.0;
+        } else {
+          amountIOwe = expense.amount / expense.participantUids.length;
+        }
+        balances[payer] = (balances[payer] ?? 0) - amountIOwe;
       }
     }
     return balances;

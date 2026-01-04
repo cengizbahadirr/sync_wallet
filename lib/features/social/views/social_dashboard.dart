@@ -47,7 +47,56 @@ class SocialDashboard extends StatelessWidget {
             return const Center(child: CircularProgressIndicator());
           }
 
+          if (snapshot.hasError) {
+            final error = snapshot.error.toString();
+            final isIndexError = error.contains('failed-precondition');
+
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24.0),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.error_outline,
+                      size: 48,
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Veriler Yüklenemedi',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      isIndexError
+                          ? 'Sorgu için Firestore Index gerekiyor.\nLütfen debug konsolundaki linke tıklayın.'
+                          : 'Beklenmeyen bir hata oluştu: $error',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    if (isIndexError) ...[
+                      const SizedBox(height: 16),
+                      SelectableText(
+                        error,
+                        style: const TextStyle(
+                          fontSize: 10,
+                          fontFamily: 'monospace',
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            );
+          }
+
           final expenses = snapshot.data ?? [];
+          print(
+            'SocialDashboard Debug: ConnectionState: ${snapshot.connectionState}, Data Length: ${expenses.length}',
+          );
           final balances = DebtCalculator.calculateDebts(expenses, myUid);
 
           if (expenses.isEmpty) {
@@ -86,7 +135,35 @@ class SocialDashboard extends StatelessWidget {
                       itemBuilder: (context, index) {
                         final uid = balances.keys.elementAt(index);
                         final amount = balances[uid]!;
+                        final isZero = amount.abs() < 0.01;
                         final isPositive = amount > 0;
+
+                        // Color Logic
+                        final Color cardColor;
+                        final Color onCardColor;
+
+                        if (isZero) {
+                          cardColor = colorScheme.surfaceContainerHighest;
+                          onCardColor = colorScheme.onSurfaceVariant;
+                        } else if (isPositive) {
+                          // Pastel Green for Positive
+                          cardColor = const Color(0xFFE8F5E9);
+                          onCardColor = const Color(0xFF2E7D32);
+                        } else {
+                          // Pastel Red/Rose for Negative
+                          cardColor = const Color(0xFFFFEBEE);
+                          onCardColor = const Color(0xFFC62828);
+                        }
+
+                        // Symbol Logic
+                        String formattedAmount = AppStrings.formatCurrency(
+                          amount.abs(),
+                        );
+                        if (!isZero) {
+                          formattedAmount = isPositive
+                              ? '+ $formattedAmount'
+                              : '- $formattedAmount';
+                        }
 
                         return FutureBuilder(
                           future: context.read<FriendService>().getUser(uid),
@@ -95,12 +172,18 @@ class SocialDashboard extends StatelessWidget {
                                 userSnap.data?.displayName ?? 'Kullanıcı';
 
                             return Container(
-                              width: 160,
+                              width: 140, // Slightly more compact
                               margin: const EdgeInsets.symmetric(horizontal: 4),
                               child: Card(
-                                color: isPositive
-                                    ? colorScheme.primaryContainer
-                                    : colorScheme.errorContainer,
+                                color: cardColor,
+                                elevation: 0, // Minimalist flat look
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                  side: BorderSide(
+                                    color: onCardColor.withOpacity(0.1),
+                                    width: 1,
+                                  ),
+                                ),
                                 child: Padding(
                                   padding: const EdgeInsets.all(12),
                                   child: Column(
@@ -114,34 +197,18 @@ class SocialDashboard extends StatelessWidget {
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                           fontWeight: FontWeight.w600,
-                                          color: isPositive
-                                              ? colorScheme.onPrimaryContainer
-                                              : colorScheme.onErrorContainer,
+                                          fontSize: 14,
+                                          color: onCardColor,
                                         ),
                                       ),
-                                      const SizedBox(height: 4),
+                                      const Spacer(),
                                       Text(
-                                        isPositive
-                                            ? AppStrings.owesYou
-                                            : AppStrings.youOwe,
+                                        formattedAmount,
                                         style: TextStyle(
-                                          fontSize: 12,
-                                          color: isPositive
-                                              ? colorScheme.onPrimaryContainer
-                                                    .withAlpha(180)
-                                              : colorScheme.onErrorContainer
-                                                    .withAlpha(180),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      Text(
-                                        AppStrings.formatCurrency(amount.abs()),
-                                        style: TextStyle(
-                                          fontSize: 22,
-                                          fontWeight: FontWeight.bold,
-                                          color: isPositive
-                                              ? colorScheme.onPrimaryContainer
-                                              : colorScheme.onErrorContainer,
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.w700,
+                                          color: onCardColor,
+                                          letterSpacing: -0.5,
                                         ),
                                       ),
                                     ],
@@ -200,7 +267,7 @@ class SocialDashboard extends StatelessWidget {
                           ),
                         ),
                         subtitle: Text(
-                          '${AppStrings.formatCurrency(ex.amount)} • ${isPayer ? AppStrings.youPaid : AppStrings.otherPaid}',
+                          '${AppStrings.formatCurrency(ex.amount)} • ${isPayer ? AppStrings.youPaid : (ex.payerName != null ? '${ex.payerName} ödedi' : AppStrings.otherPaid)}',
                         ),
                         trailing: Text(
                           ex.date.toString().substring(0, 10),

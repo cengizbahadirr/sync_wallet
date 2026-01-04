@@ -48,9 +48,10 @@ class AppStrings {
   static const String sharedExpense = 'Ortak Gider';
   static const String sharedExpenses = 'Ortak Giderler';
   static const String addSharedExpense = 'Ortak Gider Ekle';
+  static const String enterIndividualAmounts = 'Ayrı Tutarlar Gir';
   static const String recentSharedExpenses = 'Son Ortak Giderler';
   static const String balanceSummary = 'Bakiye Özeti';
-  static const String split = 'Paylaş';
+  static const String split = 'Bölüştür';
   static const String saveExpense = 'Gideri Kaydet';
   static const String title = 'Başlık';
   static const String participants = 'Katılımcılar';
@@ -60,7 +61,7 @@ class AppStrings {
   static const String otherPaid = 'Diğeri ödedi';
 
   // ========== Borç Yönetimi ==========
-  static const String owesYou = 'Sana borçlu';
+  static const String owesYou = 'Alacaklısın';
   static const String youOwe = 'Sen borçlusun';
   static const String allSettledUp = 'Hesaplar kapatıldı!';
   static const String debtSettled = 'Borç kapatıldı!';
@@ -95,7 +96,7 @@ class AppStrings {
       'İlk işleminizi ekleyerek finanslarınızı takip etmeye başlayın.';
   static const String noSharedExpensesTitle = 'Ortak Gider Yok';
   static const String noSharedExpensesSubtitle =
-      'Arkadaş ekleyin ve faturaları paylaşmaya başlayın!';
+      'Arkadaş ekleyin ve faturaları bölüşmeye başlayın!';
   static const String noFriendsTitle = 'Arkadaş Yok';
   static const String noFriendsSubtitle = 'Henüz arkadaşınız yok.';
   static const String noRequestsTitle = 'Yeni İstek Yok';

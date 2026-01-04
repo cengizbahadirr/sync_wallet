@@ -26,6 +26,17 @@ class SharedExpenseService {
         .orderBy('date', descending: true)
         .limit(limit)
         .snapshots()
+        .handleError((error) {
+          // Log the raw error for debugging
+          print('CRITICAL FIRESTORE ERROR in getExpenses: $error');
+          if (error is FirebaseException) {
+            print('Error Code: ${error.code}');
+            print('Error Message: ${error.message}');
+            // Throw to be caught by StreamBuilder
+            throw error;
+          }
+          throw error;
+        })
         .map((snapshot) {
           return snapshot.docs
               .map((doc) => SharedExpenseModel.fromJson(doc.data()))
